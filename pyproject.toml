@@ -1,0 +1,24 @@
+[project]
+name = "resumidor-resenas"
+version = "1.0.0"
+description = "Resumidor y clasificador de reseñas de restaurantes por aspectos con BiLSTM y atención"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "scripts", "app"]
+
+[tool.ruff.lint]
+# Sin pep8-naming: el curso pide funciones en camelCase
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["resumidor", "entrenar"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "app", "scripts"]
+testpaths = ["tests"]

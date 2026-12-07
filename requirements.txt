@@ -1,0 +1,12 @@
+tensorflow>=2.16
+keras>=3.0
+numpy
+scikit-learn
+matplotlib
+fastapi
+uvicorn[standard]
+python-multipart
+# Desarrollo
+pytest
+httpx
+ruff
