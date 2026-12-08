@@ -1,0 +1,16 @@
+{
+ "semilla": 42,
+ "longitudRaiz": 6,
+ "hpDetector": {
+  "dropoutEmbedding": 0.4,
+  "dropoutSalida": 0.5,
+  "l2Embedding": 1e-05
+ },
+ "hpSentimiento": {
+  "dropoutEmbedding": 0.4,
+  "dropoutSalida": 0.5,
+  "l2Embedding": 1e-05
+ },
+ "esquemaPesos": "balanceado",
+ "aumento": 1500
+}

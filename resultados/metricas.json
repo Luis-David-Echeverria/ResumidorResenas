@@ -1,0 +1,685 @@
+{
+ "datos": {
+  "oracionesEntrenamiento": 1820,
+  "oracionesValidacion": 250,
+  "oracionesPrueba": 881,
+  "tamVocabulario": 1619,
+  "opinionesPorAspecto": {
+   "Comida": 775,
+   "Servicio": 461,
+   "Precio": 245,
+   "Ambiente": 270,
+   "General": 537
+  },
+  "opinionesPorPolaridad": {
+   "negativo": 526,
+   "neutral": 96,
+   "positivo": 1611
+  }
+ },
+ "detector": {
+  "porAspecto": {
+   "Comida": {
+    "precision": 0.7299,
+    "recall": 0.7855,
+    "f1": 0.7567,
+    "soporte": 289
+   },
+   "Servicio": {
+    "precision": 0.907,
+    "recall": 0.7573,
+    "f1": 0.8254,
+    "soporte": 206
+   },
+   "Precio": {
+    "precision": 0.8191,
+    "recall": 0.8953,
+    "f1": 0.8556,
+    "soporte": 86
+   },
+   "Ambiente": {
+    "precision": 0.783,
+    "recall": 0.6535,
+    "f1": 0.7124,
+    "soporte": 127
+   },
+   "General": {
+    "precision": 0.5909,
+    "recall": 0.6753,
+    "f1": 0.6303,
+    "soporte": 231
+   }
+  },
+  "f1Micro": 0.7413,
+  "f1Macro": 0.7561,
+  "exactitudPorEtiqueta": 0.8892,
+  "exactitudOracionCompleta": 0.5619,
+  "lineaBase": {
+   "f1Micro": 0.7433,
+   "f1Macro": 0.7507
+  }
+ },
+ "sentimiento": {
+  "exactitud": 0.7835,
+  "f1Macro": 0.5824,
+  "porClase": {
+   "negativo": {
+    "precision": 0.6724,
+    "recall": 0.6667,
+    "f1": 0.6695,
+    "soporte": 234
+   },
+   "neutral": {
+    "precision": 0.1887,
+    "recall": 0.2381,
+    "f1": 0.2105,
+    "soporte": 42
+   },
+   "positivo": {
+    "precision": 0.8732,
+    "recall": 0.8611,
+    "f1": 0.8671,
+    "soporte": 648
+   }
+  },
+  "matrizConfusion": [
+   [
+    156,
+    15,
+    63
+   ],
+   [
+    14,
+    10,
+    18
+   ],
+   [
+    62,
+    28,
+    558
+   ]
+  ],
+  "exactitudClaseMayoritaria": 0.7013,
+  "lineaBase": {
+   "exactitud": 0.8214,
+   "f1Macro": 0.6292
+  }
+ },
+ "agregacion": {
+  "lugaresEvaluados": 21,
+  "paresEvaluados": 95,
+  "minimoResenas": 3,
+  "mae": 0.557,
+  "maeLineaBase": 0.945,
+  "detalle": [
+   {
+    "lugar": "9Reinas",
+    "resenas": 19,
+    "aspectos": {
+     "Comida": {
+      "referencia": 5.0,
+      "estimado": 4.16
+     },
+     "Servicio": {
+      "referencia": 4.63,
+      "estimado": 4.28
+     },
+     "Precio": {
+      "referencia": 5.0,
+      "estimado": 4.99
+     },
+     "Ambiente": {
+      "referencia": 3.84,
+      "estimado": 3.61
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.87
+     }
+    }
+   },
+   {
+    "lugar": "Bal Donsera Zaragoza",
+    "resenas": 8,
+    "aspectos": {
+     "Servicio": {
+      "referencia": 1.0,
+      "estimado": 3.22
+     },
+     "Precio": {
+      "referencia": 1.0,
+      "estimado": 1.26
+     },
+     "General": {
+      "referencia": 2.92,
+      "estimado": 3.07
+     }
+    }
+   },
+   {
+    "lugar": "Balmes Rossello",
+    "resenas": 22,
+    "aspectos": {
+     "Comida": {
+      "referencia": 4.47,
+      "estimado": 4.45
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 4.42
+     },
+     "Precio": {
+      "referencia": 5.0,
+      "estimado": 4.53
+     },
+     "Ambiente": {
+      "referencia": 3.95,
+      "estimado": 4.19
+     },
+     "General": {
+      "referencia": 4.77,
+      "estimado": 4.47
+     }
+    }
+   },
+   {
+    "lugar": "Barceloneta",
+    "resenas": 34,
+    "aspectos": {
+     "Comida": {
+      "referencia": 4.17,
+      "estimado": 4.09
+     },
+     "Servicio": {
+      "referencia": 3.28,
+      "estimado": 4.06
+     },
+     "Precio": {
+      "referencia": 1.33,
+      "estimado": 2.49
+     },
+     "Ambiente": {
+      "referencia": 4.04,
+      "estimado": 4.27
+     },
+     "General": {
+      "referencia": 4.32,
+      "estimado": 4.48
+     }
+    }
+   },
+   {
+    "lugar": "Bodega De Chema La Zaragoza",
+    "resenas": 3,
+    "aspectos": {
+     "Comida": {
+      "referencia": 5.0,
+      "estimado": 4.9
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 4.99
+     },
+     "Ambiente": {
+      "referencia": 5.0,
+      "estimado": 4.35
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.71
+     }
+    }
+   },
+   {
+    "lugar": "Cafe Casa Lletres",
+    "resenas": 10,
+    "aspectos": {
+     "Comida": {
+      "referencia": 4.73,
+      "estimado": 4.28
+     },
+     "Servicio": {
+      "referencia": 4.23,
+      "estimado": 4.09
+     },
+     "Precio": {
+      "referencia": 2.88,
+      "estimado": 3.14
+     },
+     "Ambiente": {
+      "referencia": 4.05,
+      "estimado": 3.96
+     },
+     "General": {
+      "referencia": 4.51,
+      "estimado": 4.18
+     }
+    }
+   },
+   {
+    "lugar": "Cafe Kafka",
+    "resenas": 17,
+    "aspectos": {
+     "Comida": {
+      "referencia": 3.32,
+      "estimado": 3.3
+     },
+     "Servicio": {
+      "referencia": 3.69,
+      "estimado": 4.68
+     },
+     "Precio": {
+      "referencia": 2.56,
+      "estimado": 2.63
+     },
+     "Ambiente": {
+      "referencia": 4.64,
+      "estimado": 4.19
+     },
+     "General": {
+      "referencia": 3.67,
+      "estimado": 4.19
+     }
+    }
+   },
+   {
+    "lugar": "Cafe Meccano Gastrobar Zaragoza",
+    "resenas": 3,
+    "aspectos": {
+     "Comida": {
+      "referencia": 2.23,
+      "estimado": 3.27
+     },
+     "Servicio": {
+      "referencia": 2.33,
+      "estimado": 3.61
+     },
+     "Precio": {
+      "referencia": 2.22,
+      "estimado": 1.87
+     },
+     "Ambiente": {
+      "referencia": 3.02,
+      "estimado": 2.19
+     },
+     "General": {
+      "referencia": 1.53,
+      "estimado": 3.76
+     }
+    }
+   },
+   {
+    "lugar": "Colette Zaragoza",
+    "resenas": 9,
+    "aspectos": {
+     "Comida": {
+      "referencia": 3.23,
+      "estimado": 3.87
+     },
+     "Servicio": {
+      "referencia": 2.04,
+      "estimado": 2.83
+     },
+     "Precio": {
+      "referencia": 1.0,
+      "estimado": 3.01
+     },
+     "Ambiente": {
+      "referencia": 5.0,
+      "estimado": 4.55
+     },
+     "General": {
+      "referencia": 2.76,
+      "estimado": 3.65
+     }
+    }
+   },
+   {
+    "lugar": "Cullera De Boix",
+    "resenas": 33,
+    "aspectos": {
+     "Comida": {
+      "referencia": 3.48,
+      "estimado": 3.58
+     },
+     "Servicio": {
+      "referencia": 2.62,
+      "estimado": 3.1
+     },
+     "Precio": {
+      "referencia": 3.7,
+      "estimado": 3.28
+     },
+     "Ambiente": {
+      "referencia": 3.61,
+      "estimado": 4.21
+     },
+     "General": {
+      "referencia": 3.63,
+      "estimado": 3.93
+     }
+    }
+   },
+   {
+    "lugar": "Doble Uno Zaragoza",
+    "resenas": 6,
+    "aspectos": {
+     "Comida": {
+      "referencia": 4.31,
+      "estimado": 3.57
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 4.99
+     },
+     "Precio": {
+      "referencia": 5.0,
+      "estimado": 3.41
+     },
+     "Ambiente": {
+      "referencia": 4.27,
+      "estimado": 3.24
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.55
+     }
+    }
+   },
+   {
+    "lugar": "Kupela La Sidreria Zaragoza",
+    "resenas": 4,
+    "aspectos": {
+     "Comida": {
+      "referencia": 5.0,
+      "estimado": 3.87
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 3.86
+     },
+     "Precio": {
+      "referencia": 1.83,
+      "estimado": 1.9
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.47
+     }
+    }
+   },
+   {
+    "lugar": "L Olive",
+    "resenas": 25,
+    "aspectos": {
+     "Comida": {
+      "referencia": 4.49,
+      "estimado": 4.35
+     },
+     "Servicio": {
+      "referencia": 3.58,
+      "estimado": 4.17
+     },
+     "Precio": {
+      "referencia": 2.67,
+      "estimado": 2.69
+     },
+     "Ambiente": {
+      "referencia": 2.98,
+      "estimado": 3.72
+     },
+     "General": {
+      "referencia": 3.84,
+      "estimado": 4.25
+     }
+    }
+   },
+   {
+    "lugar": "La Poma",
+    "resenas": 5,
+    "aspectos": {
+     "Comida": {
+      "referencia": 3.49,
+      "estimado": 4.11
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 4.71
+     },
+     "Precio": {
+      "referencia": 5.0,
+      "estimado": 4.96
+     },
+     "Ambiente": {
+      "referencia": 2.87,
+      "estimado": 4.97
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.72
+     }
+    }
+   },
+   {
+    "lugar": "La Scala Zaragoza",
+    "resenas": 4,
+    "aspectos": {
+     "Comida": {
+      "referencia": 3.43,
+      "estimado": 3.1
+     },
+     "Servicio": {
+      "referencia": 3.95,
+      "estimado": 4.11
+     },
+     "Precio": {
+      "referencia": 5.0,
+      "estimado": 4.74
+     },
+     "Ambiente": {
+      "referencia": 3.0,
+      "estimado": 3.12
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.04
+     }
+    }
+   },
+   {
+    "lugar": "Luis Candelas Zaragoza",
+    "resenas": 8,
+    "aspectos": {
+     "Comida": {
+      "referencia": 4.64,
+      "estimado": 3.74
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 4.83
+     },
+     "Precio": {
+      "referencia": 5.0,
+      "estimado": 4.94
+     },
+     "Ambiente": {
+      "referencia": 5.0,
+      "estimado": 4.99
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.03
+     }
+    }
+   },
+   {
+    "lugar": "Mas Torres Zaragoza",
+    "resenas": 3,
+    "aspectos": {
+     "Comida": {
+      "referencia": 5.0,
+      "estimado": 4.41
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 4.83
+     },
+     "General": {
+      "referencia": 4.26,
+      "estimado": 4.76
+     }
+    }
+   },
+   {
+    "lugar": "Matilde La Zaragoza",
+    "resenas": 6,
+    "aspectos": {
+     "Comida": {
+      "referencia": 5.0,
+      "estimado": 3.76
+     },
+     "Servicio": {
+      "referencia": 5.0,
+      "estimado": 3.64
+     },
+     "General": {
+      "referencia": 3.92,
+      "estimado": 3.86
+     }
+    }
+   },
+   {
+    "lugar": "Maur Muntaner",
+    "resenas": 9,
+    "aspectos": {
+     "Comida": {
+      "referencia": 5.0,
+      "estimado": 4.45
+     },
+     "Servicio": {
+      "referencia": 4.58,
+      "estimado": 4.23
+     },
+     "Precio": {
+      "referencia": 5.0,
+      "estimado": 4.58
+     },
+     "Ambiente": {
+      "referencia": 4.05,
+      "estimado": 3.53
+     },
+     "General": {
+      "referencia": 5.0,
+      "estimado": 4.6
+     }
+    }
+   },
+   {
+    "lugar": "Puerto De Santa Maria Zaragoza",
+    "resenas": 4,
+    "aspectos": {
+     "Comida": {
+      "referencia": 1.4,
+      "estimado": 2.74
+     },
+     "Precio": {
+      "referencia": 1.0,
+      "estimado": 1.47
+     },
+     "General": {
+      "referencia": 2.02,
+      "estimado": 3.46
+     }
+    }
+   },
+   {
+    "lugar": "Salamanca",
+    "resenas": 16,
+    "aspectos": {
+     "Comida": {
+      "referencia": 4.04,
+      "estimado": 4.05
+     },
+     "Servicio": {
+      "referencia": 4.63,
+      "estimado": 3.91
+     },
+     "Precio": {
+      "referencia": 1.76,
+      "estimado": 1.51
+     },
+     "Ambiente": {
+      "referencia": 2.17,
+      "estimado": 3.04
+     },
+     "General": {
+      "referencia": 3.81,
+      "estimado": 4.58
+     }
+    }
+   }
+  ]
+ },
+ "entrenamiento": {
+  "epocasDetector": 8,
+  "epocasSentimiento": 8,
+  "parametrosDetector": 348293,
+  "parametrosSentimiento": 343459,
+  "validacionDetector": {
+   "f1Micro": 0.8123924268502581,
+   "f1Macro": 0.8081230553311658,
+   "perdida": 0.2625826895236969
+  },
+  "validacionSentimiento": {
+   "exactitud": 0.7836879432624113,
+   "f1Macro": 0.5863767629516198,
+   "perdida": 0.490198016166687
+  },
+  "validacionClausulas": {
+   "sinClausulas": {
+    "exactitud": 0.7837,
+    "f1Macro": 0.5864
+   },
+   "conClausulas": {
+    "exactitud": 0.7943,
+    "f1Macro": 0.6239
+   }
+  },
+  "configuracion": {
+   "longitudMaxima": 50,
+   "longitudRaiz": 6,
+   "aumento": 1500,
+   "esquemaPesos": "balanceado",
+   "umbrales": {
+    "Comida": 0.35,
+    "Servicio": 0.75,
+    "Precio": 0.5,
+    "Ambiente": 0.35,
+    "General": 0.55
+   },
+   "hpDetector": {
+    "dropoutEmbedding": 0.4,
+    "dropoutSalida": 0.5,
+    "l2Embedding": 1e-05
+   },
+   "hpSentimiento": {
+    "dropoutEmbedding": 0.4,
+    "dropoutSalida": 0.5,
+    "l2Embedding": 1e-05
+   },
+   "aspectos": [
+    "Comida",
+    "Servicio",
+    "Precio",
+    "Ambiente",
+    "General"
+   ],
+   "polaridades": [
+    "negativo",
+    "neutral",
+    "positivo"
+   ],
+   "dividirClausulas": true
+  }
+ }
+}

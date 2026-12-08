@@ -1,0 +1,36 @@
+{
+ "longitudMaxima": 50,
+ "longitudRaiz": 6,
+ "aumento": 1500,
+ "esquemaPesos": "balanceado",
+ "umbrales": {
+  "Comida": 0.35,
+  "Servicio": 0.75,
+  "Precio": 0.5,
+  "Ambiente": 0.35,
+  "General": 0.55
+ },
+ "hpDetector": {
+  "dropoutEmbedding": 0.4,
+  "dropoutSalida": 0.5,
+  "l2Embedding": 1e-05
+ },
+ "hpSentimiento": {
+  "dropoutEmbedding": 0.4,
+  "dropoutSalida": 0.5,
+  "l2Embedding": 1e-05
+ },
+ "aspectos": [
+  "Comida",
+  "Servicio",
+  "Precio",
+  "Ambiente",
+  "General"
+ ],
+ "polaridades": [
+  "negativo",
+  "neutral",
+  "positivo"
+ ],
+ "dividirClausulas": true
+}

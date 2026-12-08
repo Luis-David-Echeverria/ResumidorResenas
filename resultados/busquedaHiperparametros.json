@@ -1,0 +1,93 @@
+{
+ "semillas": [
+  1,
+  2
+ ],
+ "configuraciones": {
+  "base": {},
+  "pesosRaiz": {
+   "esquemaPesos": "raiz"
+  },
+  "raizPalabra6": {
+   "longitudRaiz": 6
+  },
+  "regularizado": {
+   "hp": {
+    "dropoutEmbedding": 0.4,
+    "dropoutSalida": 0.5,
+    "l2Embedding": 1e-05
+   }
+  },
+  "aumento1500": {
+   "aumento": 1500
+  },
+  "raiz6Aumento1500": {
+   "longitudRaiz": 6,
+   "aumento": 1500
+  },
+  "raiz6Aumento3000": {
+   "longitudRaiz": 6,
+   "aumento": 3000
+  },
+  "raiz6Aumento1500Regularizado": {
+   "longitudRaiz": 6,
+   "aumento": 1500,
+   "hp": {
+    "dropoutEmbedding": 0.4,
+    "dropoutSalida": 0.5,
+    "l2Embedding": 1e-05
+   }
+  }
+ },
+ "resultadosValidacion": {
+  "base": {
+   "detectorF1Micro": 0.7861,
+   "sentimientoExactitud": 0.7943,
+   "sentimientoF1Macro": 0.5812,
+   "criterio": 0.7205
+  },
+  "pesosRaiz": {
+   "detectorF1Micro": 0.7861,
+   "sentimientoExactitud": 0.7855,
+   "sentimientoF1Macro": 0.5441,
+   "criterio": 0.7052
+  },
+  "raizPalabra6": {
+   "detectorF1Micro": 0.8004,
+   "sentimientoExactitud": 0.7979,
+   "sentimientoF1Macro": 0.579,
+   "criterio": 0.7258
+  },
+  "regularizado": {
+   "detectorF1Micro": 0.7821,
+   "sentimientoExactitud": 0.7837,
+   "sentimientoF1Macro": 0.5521,
+   "criterio": 0.706
+  },
+  "aumento1500": {
+   "detectorF1Micro": 0.8136,
+   "sentimientoExactitud": 0.7589,
+   "sentimientoF1Macro": 0.538,
+   "criterio": 0.7035
+  },
+  "raiz6Aumento1500": {
+   "detectorF1Micro": 0.8095,
+   "sentimientoExactitud": 0.7784,
+   "sentimientoF1Macro": 0.5692,
+   "criterio": 0.719
+  },
+  "raiz6Aumento3000": {
+   "detectorF1Micro": 0.7955,
+   "sentimientoExactitud": 0.8085,
+   "sentimientoF1Macro": 0.5811,
+   "criterio": 0.7284
+  },
+  "raiz6Aumento1500Regularizado": {
+   "detectorF1Micro": 0.7973,
+   "sentimientoExactitud": 0.8067,
+   "sentimientoF1Macro": 0.5865,
+   "criterio": 0.7302
+  }
+ },
+ "ganadora": "raiz6Aumento1500Regularizado"
+}
