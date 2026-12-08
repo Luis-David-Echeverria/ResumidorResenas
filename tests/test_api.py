@@ -37,6 +37,14 @@ class TestApi:
             assert sum(deteccion["atencion"]) == pytest.approx(1.0, abs=0.01)
 
     @requiereModelos
+    def test_separaOpinionesContrariasDeLaDescriptiva(self):
+        texto = "Me gustó la comida, pero el servicio fue pésimo"
+        datos = self.cliente.post("/api/oracion", json={"texto": texto}).json()
+        puntajes = {d["aspecto"]: d["puntaje"] for d in datos["aspectos"]}
+        assert puntajes["Comida"] >= 3.5
+        assert puntajes["Servicio"] <= 2.5
+
+    @requiereModelos
     def test_analizaVariasResenas(self):
         resenas = ["La comida estaba deliciosa.", "El servicio fue lento y el mesero grosero.", "Muy caro."]
         datos = self.cliente.post("/api/analizar", json={"resenas": resenas}).json()

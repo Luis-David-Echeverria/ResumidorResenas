@@ -19,7 +19,8 @@ Tres módulos encadenados:
    El umbral de cada aspecto se elige en validación.
 2. **Clasificador de sentimiento por aspecto** (estilo ATAE-LSTM): el vector del aspecto se concatena a cada
    palabra, una BiLSTM recorre la oración y una atención consultada por el aspecto elige las palabras relevantes.
-   Salida: P(negativo), P(neutral) y P(positivo).
+   Salida: P(negativo), P(neutral) y P(positivo). Si la oración tiene un conector de contraste («pero», «aunque»…),
+   cada aspecto se califica con la cláusula donde el detector lo ubica.
 3. **Agregación**: la calificación de cada opinión es el valor esperado 1·P(neg) + 3·P(neu) + 5·P(pos). Por lugar,
    cada reseña pesa `menciones × (1 + ln(1 + número de palabras))` y se promedia.
 

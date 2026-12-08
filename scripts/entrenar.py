@@ -183,9 +183,32 @@ class EntrenadorModelos:
         self.metricas["detector"] = resultado
         print("Detector en prueba:", json.dumps(resultado, ensure_ascii=False))
 
-    def evaluarSentimiento(self, modelo):
-        xPru, aPru, yPru = self.paresSentimiento(self.oracionesPru)
-        prediccion = modelo.predict([xPru, aPru], verbose=0).argmax(axis=1)
+    def sentimientoConAnalizador(self, analizador, oraciones):
+        #Se usan los aspectos reales para medir solo el sentimiento, con el mismo flujo que la interfaz
+        conPolaridad = [o for o in oraciones if any(p is not None for p in o["aspectos"].values())]
+        fijos = [[a for a, p in o["aspectos"].items() if p is not None] for o in conPolaridad]
+        analizadas = analizador.analizarOraciones([o["texto"] for o in conPolaridad], aspectosFijos=fijos)
+        reales, predichas = [], []
+        for oracion, analizada in zip(conPolaridad, analizadas, strict=True):
+            for deteccion in analizada["aspectos"]:
+                reales.append(POLARIDADES.index(oracion["aspectos"][deteccion["aspecto"]]))
+                predichas.append(POLARIDADES.index(deteccion["polaridad"]))
+        return np.array(reales), np.array(predichas)
+
+    def elegirDivisionClausulas(self):
+        resultados = {}
+        for opcion in (False, True):
+            reales, predichas = self.sentimientoConAnalizador(AnalizadorResenas(CARPETA_MODELOS, opcion),
+                                                               self.oracionesVal)
+            resultados["conClausulas" if opcion else "sinClausulas"] = {
+                "exactitud": round(float(accuracy_score(reales, predichas)), 4),
+                "f1Macro": round(float(f1_score(reales, predichas, average="macro")), 4)}
+        criterio = {k: v["exactitud"] + v["f1Macro"] for k, v in resultados.items()}
+        print("Clausulas en validacion:", resultados)
+        return criterio["conClausulas"] > criterio["sinClausulas"], resultados
+
+    def evaluarSentimiento(self):
+        yPru, prediccion = self.sentimientoConAnalizador(AnalizadorResenas(CARPETA_MODELOS), self.oracionesPru)
         precision, recall, f1, soporte = precision_recall_fscore_support(yPru, prediccion, labels=[0, 1, 2],
                                                                          zero_division=0)
         mayoritaria = int(np.bincount(self.paresSentimiento(self.oracionesEnt)[2]).argmax())
@@ -274,6 +297,10 @@ class EntrenadorModelos:
             json.dump(ejemplos, archivo, ensure_ascii=False, indent=1)
         print("Lugares de ejemplo:", [(e["nombre"], len(e["resenas"])) for e in ejemplos])
 
+    def guardarConfiguracion(self, configuracion):
+        with open(os.path.join(CARPETA_MODELOS, "configuracion.json"), "w", encoding="utf-8") as archivo:
+            json.dump(configuracion, archivo, ensure_ascii=False, indent=1)
+
     def ejecutar(self):
         for carpeta in (CARPETA_MODELOS, CARPETA_RESULTADOS, CARPETA_PROCESADOS):
             os.makedirs(carpeta, exist_ok=True)
@@ -287,10 +314,12 @@ class EntrenadorModelos:
                          "aumento": self.aumento, "esquemaPesos": self.esquemaPesos,
                          "umbrales": umbrales, "hpDetector": self.hpDetector, "hpSentimiento": self.hpSentimiento,
                          "aspectos": ASPECTOS, "polaridades": POLARIDADES}
-        with open(os.path.join(CARPETA_MODELOS, "configuracion.json"), "w", encoding="utf-8") as archivo:
-            json.dump(configuracion, archivo, ensure_ascii=False, indent=1)
+        self.guardarConfiguracion(configuracion)
+        #La division en clausulas se acepta o no segun validacion, antes de tocar el conjunto de prueba
+        configuracion["dividirClausulas"], validacionClausulas = self.elegirDivisionClausulas()
+        self.guardarConfiguracion(configuracion)
         self.evaluarDetector(detector, umbrales)
-        self.evaluarSentimiento(sentimiento)
+        self.evaluarSentimiento()
         self.evaluarAgregacion()
         self.graficarHistoriales(historialDetector, historialSentimiento)
         self.metricas["entrenamiento"] = {"epocasDetector": len(historialDetector["loss"]),
@@ -298,6 +327,7 @@ class EntrenadorModelos:
                                           "parametrosDetector": int(detector.count_params()),
                                           "parametrosSentimiento": int(sentimiento.count_params()),
                                           "validacionDetector": valDetector, "validacionSentimiento": valSentimiento,
+                                          "validacionClausulas": validacionClausulas,
                                           "configuracion": configuracion}
         with open(os.path.join(CARPETA_RESULTADOS, "metricas.json"), "w", encoding="utf-8") as archivo:
             json.dump(self.metricas, archivo, ensure_ascii=False, indent=1)

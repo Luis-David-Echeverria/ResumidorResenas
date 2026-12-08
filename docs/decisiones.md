@@ -46,3 +46,17 @@
   comida, pero el servicio fue pésimo»): casi no hay oraciones con dos aspectos de polaridad opuesta y el modelo no
   aprendía a separar a qué aspecto se refiere cada opinión.
 - **Se acepta o no según validación:** entra en la búsqueda de hiperparámetros como una configuración más.
+- **Resultado:** ganó `raiz6Aumento1500Regularizado` (palabras recortadas a 6 letras, 1 500 sintéticas, dropout
+  0.4/0.5 y L2 1e-5) con criterio 0.730 contra 0.721 de la base. La diferencia es pequeña frente al ruido de una
+  validación de 250 oraciones; se adopta porque no empeora nada y ayuda al detector.
+
+## 2026-12-07 · División en cláusulas de contraste al calificar
+- **Decisión:** si una oración tiene «pero», «aunque», «sin embargo», «no obstante» o «mientras que», se parte en
+  cláusulas; cada aspecto detectado se califica con la cláusula donde el detector le da más probabilidad.
+- **Por qué:** aun con el aumento de datos, el ejemplo de la descriptiva seguía dando Comida 2.0. En validación,
+  con los aspectos reales, la exactitud del sentimiento pasó de 78.4 % a 79.4 % y el F1 macro de 0.586 a 0.624, así
+  que `scripts/entrenar.py` la activa automáticamente (`dividirClausulas` en `modelos/configuracion.json`).
+- **Resultado en prueba (reportado una sola vez):** exactitud 78.3 %, F1 macro 0.582, MAE por restaurante 0.56.
+  El sentimiento sigue por debajo de la línea base TF-IDF (82.1 %); se reporta tal cual.
+- **Límite conocido:** falla cuando el aspecto contrario no se nombra en su cláusula, por ejemplo «La comida
+  estaba fría aunque el mesero fue muy amable» da Comida neutral y Servicio negativo.
