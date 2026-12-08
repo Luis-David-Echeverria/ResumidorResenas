@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resumidor de Reseñas</title>
-  <link rel="stylesheet" href="/static/estilos.css">
+  <link rel="stylesheet" href="/static/estilos.css?v=1.2">
 </head>
 <body>
   <header class="encabezado">
@@ -120,14 +120,10 @@
       <div class="tarjeta">
         <h3>Del texto al resumen</h3>
         <div class="flujo">
-          <div class="paso"><span class="numero">1</span><h4>Preprocesamiento</h4><p>Minúsculas, sin acentos, emojis a palabras, letras repetidas reducidas y división en oraciones.</p></div>
-          <div class="flecha" aria-hidden="true"></div>
+          <div class="paso"><span class="numero">1</span><h4>Preprocesamiento</h4><p>Minúsculas, sin acentos, emojis a palabras, letras repetidas reducidas, palabras recortadas a 6 letras y división en oraciones.</p></div>
           <div class="paso"><span class="numero">2</span><h4>Detector de aspectos</h4><p>BiLSTM con una atención por aspecto. Decide si la oración habla de comida, servicio, precio, ambiente o experiencia general (multietiqueta).</p></div>
-          <div class="flecha" aria-hidden="true"></div>
-          <div class="paso"><span class="numero">3</span><h4>Sentimiento por aspecto</h4><p>Otra BiLSTM recibe la oración y el aspecto; su atención se condiciona al aspecto y entrega P(negativo), P(neutral) y P(positivo).</p></div>
-          <div class="flecha" aria-hidden="true"></div>
+          <div class="paso"><span class="numero">3</span><h4>Sentimiento por aspecto</h4><p>Otra BiLSTM recibe la oración y el aspecto; su atención se condiciona al aspecto y entrega P(negativo), P(neutral) y P(positivo). Si la oración tiene un «pero» o «aunque», se usa la cláusula donde el detector ubica el aspecto.</p></div>
           <div class="paso"><span class="numero">4</span><h4>Calificación 1 a 5</h4><p>Valor esperado: 1·P(neg) + 3·P(neu) + 5·P(pos). Una opinión dudosa queda en medio.</p></div>
-          <div class="flecha" aria-hidden="true"></div>
           <div class="paso"><span class="numero">5</span><h4>Agregación</h4><p>Promedio ponderado por lugar: cada reseña pesa según sus menciones del aspecto y su longitud.</p></div>
         </div>
       </div>
@@ -139,7 +135,7 @@
             <h4>Detector de aspectos</h4>
             <ol class="capas">
               <li>Entrada: 50 índices de palabra</li>
-              <li>Embedding 128 + SpatialDropout 0.25</li>
+              <li>Embedding 128 (L2 1e-5) + SpatialDropout 0.4</li>
               <li>BiLSTM 2 × 64 (secuencia completa)</li>
               <li>5 capas de atención aditiva (una por aspecto)</li>
               <li>5 salidas sigmoide → probabilidad de cada aspecto</li>
@@ -149,7 +145,7 @@
             <h4>Clasificador de sentimiento</h4>
             <ol class="capas">
               <li>Entrada: oración + identificador del aspecto</li>
-              <li>Embedding de palabra 128 ⊕ embedding de aspecto 32</li>
+              <li>Embedding de palabra 128 (L2 1e-5) ⊕ embedding de aspecto 32</li>
               <li>BiLSTM 2 × 64</li>
               <li>Atención aditiva consultada por el aspecto</li>
               <li>Densa 64 ReLU → softmax de 3 polaridades</li>
@@ -162,8 +158,8 @@
           <ol class="crisp">
             <li><strong>Comprensión del negocio.</strong> Resumir cientos de reseñas en una calificación por aspecto para decidir rápido.</li>
             <li><strong>Comprensión de los datos.</strong> SemEval-2016 Tarea 5, restaurantes en español: 2 951 oraciones etiquetadas a mano por aspecto y polaridad.</li>
-            <li><strong>Preparación.</strong> 12 categorías originales agrupadas en 5 aspectos; opiniones en conflicto descartadas para el sentimiento.</li>
-            <li><strong>Modelado.</strong> Dos BiLSTM con atención entrenadas desde cero con parada temprana y pesos por clase.</li>
+            <li><strong>Preparación.</strong> 12 categorías originales agrupadas en 5 aspectos; opiniones en conflicto descartadas para el sentimiento; 1 500 oraciones sintéticas que unen dos opiniones de aspectos distintos.</li>
+            <li><strong>Modelado.</strong> Dos BiLSTM con atención entrenadas desde cero con parada temprana y pesos por clase; 8 configuraciones comparadas solo en validación.</li>
             <li><strong>Evaluación.</strong> Precisión, recall y F1 por módulo, comparados con una línea base TF-IDF, y MAE del puntaje por restaurante.</li>
             <li><strong>Despliegue.</strong> API con FastAPI y esta interfaz web.</li>
           </ol>
@@ -181,6 +177,6 @@
     <span>Calva Guzmán Alan Alexis · Martínez Meneses Monserrat Alejandra · Echeverría Pérez Luis David</span>
   </footer>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=1.2"></script>
 </body>
 </html>

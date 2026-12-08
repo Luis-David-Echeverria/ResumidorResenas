@@ -3,6 +3,7 @@ import io
 import json
 import os
 import sys
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -87,7 +88,19 @@ class ServicioResumidor:
 
 servicio = ServicioResumidor(os.path.join(RAIZ, "modelos"), os.path.join(RAIZ, "resultados"),
                              os.path.join(RAIZ, "datos", "procesados"))
-app = FastAPI(title="Resumidor de Reseñas")
+
+
+@asynccontextmanager
+async def cicloDeVida(aplicacion):
+    #Se cargan los modelos al arrancar para que el primer analisis de la demo sea rapido
+    try:
+        servicio.obtenerAnalizador()
+    except HTTPException as error:
+        print("Aviso:", error.detail)
+    yield
+
+
+app = FastAPI(title="Resumidor de Reseñas", lifespan=cicloDeVida)
 app.mount("/static", StaticFiles(directory=CARPETA_ESTATICA), name="static")
 
 

@@ -136,6 +136,10 @@ class InterfazResumidor {
         });
         lista.appendChild(boton);
       });
+      //Con ?ejemplo=Nombre en la direccion se abre ese lugar directamente
+      const pedido = new URLSearchParams(location.search).get("ejemplo");
+      const indice = ejemplos.findIndex((e) => e.nombre === pedido);
+      if (indice >= 0) lista.children[indice].click();
     } catch (error) {
       lista.innerHTML = `<span class="cargando-texto">No se pudieron cargar los ejemplos: ${this.escapar(error.message)}</span>`;
     }
@@ -331,6 +335,7 @@ class InterfazResumidor {
       <div class="detalle-aspecto">
         <h4><span class="icono-aspecto">${this.icono(d.aspecto)}</span>${d.aspecto}
           <span class="chip ${d.polaridad}">${NOMBRES_POLARIDAD[d.polaridad]} · ${d.puntaje.toFixed(1)} / 5</span>${this.estrellas(d.puntaje)}</h4>
+        ${d.clausula ? `<p class="nota">La oración tiene un contraste; este aspecto se calificó con la cláusula «${this.escapar(d.clausula.trim())}».</p>` : ""}
         <span class="etiqueta-pequena">Atención del clasificador de sentimiento</span>
         <p class="texto-atencion">${this.resaltar(datos.texto, datos.tokens, d.atencion)}</p>
         <span class="etiqueta-pequena">Atención del detector para «${d.aspecto}»</span>
