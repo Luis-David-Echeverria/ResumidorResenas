@@ -7,8 +7,8 @@ import uvicorn
 
 class Lanzador:
     def __init__(self):
-        #En un servidor como Render la plataforma define PORT; en una computadora se usa el 8000 local
-        self.enServidor = "PORT" in os.environ
+        #Render define RENDER=true y PORT; en una computadora se escucha solo en local
+        self.enServidor = os.environ.get("RENDER") == "true"
         self.puerto = int(os.environ.get("PORT", "8000"))
         self.anfitrion = "0.0.0.0" if self.enServidor else "127.0.0.1"
 

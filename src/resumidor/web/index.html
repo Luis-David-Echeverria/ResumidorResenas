@@ -4,49 +4,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resumidor de Reseñas</title>
-  <link rel="stylesheet" href="/static/estilos.css?v=1.2">
+  <link rel="stylesheet" href="/static/estilos.css?v=2.0">
 </head>
 <body>
-  <header class="encabezado">
-    <div class="encabezado-marca">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 32 32"><path d="M16 3c-5.5 0-10 4.3-10 9.7C6 20 16 29 16 29s10-9 10-16.3C26 7.3 21.5 3 16 3z" fill="currentColor"/><path d="M16 8.2l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#fff"/></svg>
-      </div>
-      <div>
-        <h1>Resumidor de Reseñas</h1>
-        <p>Análisis de sentimiento por aspectos con BiLSTM y atención</p>
-      </div>
+  <header class="barra">
+    <div class="barra-contenido">
+      <a class="marca" href="/">
+        <span class="marca-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.4 3.3A1 1 0 014 18.5V5.5z" fill="currentColor"/><path d="M12 6.6l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff"/></svg>
+        </span>
+        <span>Resumidor de Reseñas</span>
+      </a>
+      <nav class="navegacion" role="tablist">
+        <button class="pestana activa" data-vista="analizar" role="tab">Analizar</button>
+        <button class="pestana" data-vista="frase" role="tab">Probar una frase</button>
+        <button class="pestana" data-vista="funcionamiento" role="tab">Cómo funciona</button>
+        <button class="pestana" data-vista="resultados" role="tab">Resultados</button>
+      </nav>
     </div>
-    <nav class="pestanas" role="tablist">
-      <button class="pestana activa" data-vista="analizar" role="tab">Analizar lugar</button>
-      <button class="pestana" data-vista="frase" role="tab">Probar una frase</button>
-      <button class="pestana" data-vista="funcionamiento" role="tab">Cómo funciona</button>
-      <button class="pestana" data-vista="resultados" role="tab">Resultados</button>
-    </nav>
   </header>
 
   <main>
     <section id="vista-analizar" class="vista activa">
-      <div class="tarjeta entrada">
-        <div class="selector-entrada" role="tablist">
-          <button class="opcion activa" data-entrada="ejemplos">Lugares de ejemplo</button>
-          <button class="opcion" data-entrada="pegar">Pegar reseñas</button>
-          <button class="opcion" data-entrada="csv">Subir CSV</button>
+      <div class="encabezado-vista">
+        <h1>Qué opinan de un restaurante, aspecto por aspecto</h1>
+        <p>Comida, servicio, precio, ambiente y experiencia general, calificados de 1 a 5.</p>
+      </div>
+
+      <div class="tarjeta">
+        <div class="segmentos" role="tablist">
+          <button class="segmento activo" data-entrada="ejemplos">Ejemplos</button>
+          <button class="segmento" data-entrada="pegar">Pegar reseñas</button>
+          <button class="segmento" data-entrada="csv">Subir CSV</button>
         </div>
 
         <div class="panel-entrada activo" id="entrada-ejemplos">
-          <p class="ayuda">Restaurantes del conjunto de <strong>prueba</strong> de SemEval-2016 (reseñas reales en español que el modelo nunca vio al entrenar).</p>
-          <div id="lista-ejemplos" class="lista-ejemplos"><span class="cargando-texto">Cargando…</span></div>
+          <p class="pista">Elige un restaurante del conjunto de prueba de SemEval-2016.</p>
+          <div id="lista-ejemplos" class="rejilla-ejemplos"><span class="pista">Cargando…</span></div>
         </div>
 
         <div class="panel-entrada" id="entrada-pegar">
-          <label for="nombre-lugar" class="ayuda">Nombre del lugar (opcional)</label>
-          <input id="nombre-lugar" class="campo" type="text" placeholder="Ej. Taquería El Paisa">
-          <label for="texto-resenas" class="ayuda">Una reseña por línea</label>
-          <textarea id="texto-resenas" class="campo" rows="8" placeholder="Me gustó la comida, pero el servicio fue pésimo.&#10;Tardaron mucho en traer la cuenta."></textarea>
+          <label class="etiqueta" for="nombre-lugar">Nombre del lugar</label>
+          <input id="nombre-lugar" class="campo" type="text" placeholder="Opcional">
+          <label class="etiqueta" for="texto-resenas">Reseñas, una por línea</label>
+          <textarea id="texto-resenas" class="campo" rows="8" placeholder="Me gustó la comida, pero el servicio fue pésimo."></textarea>
           <div class="acciones">
-            <button class="boton secundario" id="boton-muestra">Usar reseñas de muestra</button>
-            <button class="boton primario" id="boton-analizar-texto">Analizar reseñas</button>
+            <button class="boton secundario" id="boton-muestra">Cargar muestra</button>
+            <button class="boton primario" id="boton-analizar-texto">Analizar</button>
           </div>
         </div>
 
@@ -54,8 +58,8 @@
           <label class="zona-archivo" id="zona-archivo">
             <input type="file" id="archivo-csv" accept=".csv,.txt,text/csv">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span><strong>Arrastra un CSV</strong> o haz clic para elegirlo</span>
-            <small>Se usa la columna llamada <code>texto</code>, <code>reseña</code> o <code>review</code>; si no existe, la de textos más largos.</small>
+            <strong>Arrastra un CSV o haz clic para elegirlo</strong>
+            <span>Se usa la columna «texto» o la de textos más largos.</span>
           </label>
         </div>
       </div>
@@ -64,111 +68,115 @@
 
       <div id="resultado" class="oculto">
         <div class="tarjeta resumen">
-          <div class="resumen-texto">
-            <span class="etiqueta-pequena" id="resultado-origen"></span>
+          <div>
+            <span class="sobretitulo" id="resultado-origen"></span>
             <h2 id="resultado-nombre"></h2>
-            <p id="resultado-resumen" class="frase-resumen"></p>
+            <p class="frase-resumen" id="resultado-resumen"></p>
             <div class="cifras">
               <div><strong id="cifra-resenas">0</strong><span>reseñas</span></div>
               <div><strong id="cifra-oraciones">0</strong><span>oraciones</span></div>
-              <div><strong id="cifra-menciones">0</strong><span>opiniones detectadas</span></div>
+              <div><strong id="cifra-menciones">0</strong><span>opiniones</span></div>
             </div>
           </div>
-          <div class="puntaje-global">
+          <div class="global">
             <div class="anillo" id="anillo-global"><span id="puntaje-global">–</span><small>de 5</small></div>
-            <div class="estrellas grande" id="estrellas-global"></div>
-            <span class="etiqueta-pequena">Calificación global ponderada</span>
+            <div id="estrellas-global"></div>
+            <span class="sobretitulo">Calificación global</span>
           </div>
         </div>
 
         <div class="rejilla-aspectos" id="rejilla-aspectos"></div>
 
         <div class="tarjeta">
-          <div class="titulo-seccion">
-            <h3>Reseña por reseña</h3>
+          <div class="fila-titulo">
+            <h2>Reseña por reseña</h2>
             <div class="filtros">
-              <select id="filtro-aspecto" class="campo pequeno"><option value="">Todos los aspectos</option></select>
-              <select id="filtro-polaridad" class="campo pequeno">
-                <option value="">Cualquier opinión</option>
+              <select id="filtro-aspecto" class="campo compacto"><option value="">Todos los aspectos</option></select>
+              <select id="filtro-polaridad" class="campo compacto">
+                <option value="">Todas las opiniones</option>
                 <option value="positivo">Positivas</option>
                 <option value="neutral">Neutrales</option>
                 <option value="negativo">Negativas</option>
               </select>
             </div>
           </div>
-          <p class="ayuda">Haz clic en una etiqueta de aspecto para ver en qué palabras se fijó la atención del modelo.</p>
+          <p class="pista">Toca un aspecto para ver qué palabras pesaron.</p>
           <div id="lista-resenas"></div>
-          <button class="boton secundario centrado oculto" id="boton-mas-resenas">Mostrar más reseñas</button>
+          <button class="boton secundario centrado oculto" id="boton-mas-resenas">Mostrar más</button>
         </div>
       </div>
     </section>
 
     <section id="vista-frase" class="vista">
+      <div class="encabezado-vista">
+        <h1>Prueba una frase</h1>
+        <p>Escribe una opinión y mira qué detecta el modelo.</p>
+      </div>
       <div class="tarjeta">
-        <h3>Analiza una frase y mira dentro del modelo</h3>
-        <p class="ayuda">Escribe una opinión. Verás qué aspectos detecta, su calificación de 1 a 5 y las palabras que más pesaron en cada decisión.</p>
         <div class="fila-frase">
           <input id="texto-frase" class="campo" type="text" maxlength="600" value="Me gustó la comida, pero el servicio fue pésimo">
           <button class="boton primario" id="boton-frase">Analizar</button>
         </div>
-        <div class="ejemplos-frase" id="ejemplos-frase"></div>
+        <div class="chips-ejemplo" id="ejemplos-frase"></div>
       </div>
       <div id="resultado-frase"></div>
     </section>
 
     <section id="vista-funcionamiento" class="vista">
-      <div class="tarjeta">
-        <h3>Del texto al resumen</h3>
-        <div class="flujo">
-          <div class="paso"><span class="numero">1</span><h4>Preprocesamiento</h4><p>Minúsculas, sin acentos, emojis a palabras, letras repetidas reducidas, palabras recortadas a 6 letras y división en oraciones.</p></div>
-          <div class="paso"><span class="numero">2</span><h4>Detector de aspectos</h4><p>BiLSTM con una atención por aspecto. Decide si la oración habla de comida, servicio, precio, ambiente o experiencia general (multietiqueta).</p></div>
-          <div class="paso"><span class="numero">3</span><h4>Sentimiento por aspecto</h4><p>Otra BiLSTM recibe la oración y el aspecto; su atención se condiciona al aspecto y entrega P(negativo), P(neutral) y P(positivo). Si la oración tiene un «pero» o «aunque», se usa la cláusula donde el detector ubica el aspecto.</p></div>
-          <div class="paso"><span class="numero">4</span><h4>Calificación 1 a 5</h4><p>Valor esperado: 1·P(neg) + 3·P(neu) + 5·P(pos). Una opinión dudosa queda en medio.</p></div>
-          <div class="paso"><span class="numero">5</span><h4>Agregación</h4><p>Promedio ponderado por lugar: cada reseña pesa según sus menciones del aspecto y su longitud.</p></div>
-        </div>
+      <div class="encabezado-vista">
+        <h1>Cómo funciona</h1>
+        <p>Del texto de una reseña a una calificación por aspecto.</p>
+      </div>
+
+      <div class="rejilla-pasos">
+        <div class="paso"><span class="numero">1</span><h3>Preprocesamiento</h3><p>Minúsculas, sin acentos, emojis a palabras, letras repetidas reducidas, raíces de 6 letras y división en oraciones.</p></div>
+        <div class="paso"><span class="numero">2</span><h3>Detector de aspectos</h3><p>BiLSTM con una atención por aspecto. Decide de qué habla cada oración; puede ser de varios aspectos a la vez.</p></div>
+        <div class="paso"><span class="numero">3</span><h3>Sentimiento por aspecto</h3><p>Otra BiLSTM recibe la oración y el aspecto; su atención se condiciona al aspecto y da P(negativo), P(neutral) y P(positivo). Con un «pero» o «aunque», cada aspecto se califica con su cláusula.</p></div>
+        <div class="paso"><span class="numero">4</span><h3>Calificación 1 a 5</h3><p>Valor esperado: 1·P(neg) + 3·P(neu) + 5·P(pos).</p></div>
+        <div class="paso"><span class="numero">5</span><h3>Agregación</h3><p>Promedio por lugar; cada reseña pesa según sus menciones del aspecto y su longitud.</p></div>
       </div>
 
       <div class="dos-columnas">
         <div class="tarjeta">
-          <h3>Arquitecturas</h3>
-          <div class="arquitectura">
-            <h4>Detector de aspectos</h4>
-            <ol class="capas">
-              <li>Entrada: 50 índices de palabra</li>
-              <li>Embedding 128 (L2 1e-5) + SpatialDropout 0.4</li>
-              <li>BiLSTM 2 × 64 (secuencia completa)</li>
-              <li>5 capas de atención aditiva (una por aspecto)</li>
-              <li>5 salidas sigmoide → probabilidad de cada aspecto</li>
-            </ol>
-          </div>
-          <div class="arquitectura">
-            <h4>Clasificador de sentimiento</h4>
-            <ol class="capas">
-              <li>Entrada: oración + identificador del aspecto</li>
-              <li>Embedding de palabra 128 (L2 1e-5) ⊕ embedding de aspecto 32</li>
-              <li>BiLSTM 2 × 64</li>
-              <li>Atención aditiva consultada por el aspecto</li>
-              <li>Densa 64 ReLU → softmax de 3 polaridades</li>
-            </ol>
-          </div>
-          <p class="ayuda">La atención aditiva calcula e<sub>t</sub> = vᵀ tanh(W h<sub>t</sub> + U a), α = softmax(e) y el contexto c = Σ α<sub>t</sub> h<sub>t</sub>. Las posiciones de relleno se enmascaran.</p>
+          <h2>Arquitecturas</h2>
+          <h3 class="subtitulo">Detector de aspectos</h3>
+          <ol class="capas">
+            <li>Entrada: 50 índices de palabra</li>
+            <li>Embedding 128 (L2 1e-5) + SpatialDropout 0.4</li>
+            <li>BiLSTM 2 × 64, secuencia completa</li>
+            <li>5 atenciones aditivas, una por aspecto</li>
+            <li>5 salidas sigmoide</li>
+          </ol>
+          <h3 class="subtitulo">Clasificador de sentimiento</h3>
+          <ol class="capas">
+            <li>Entrada: oración + identificador del aspecto</li>
+            <li>Embedding de palabra 128 ⊕ embedding de aspecto 32</li>
+            <li>BiLSTM 2 × 64</li>
+            <li>Atención aditiva consultada por el aspecto</li>
+            <li>Densa 64 ReLU → softmax de 3 polaridades</li>
+          </ol>
+          <p class="nota">Atención aditiva: e<sub>t</sub> = vᵀ tanh(W h<sub>t</sub> + U a), α = softmax(e), c = Σ α<sub>t</sub> h<sub>t</sub>. El relleno se enmascara. En producción la red corre en NumPy con los pesos exportados de Keras.</p>
         </div>
         <div class="tarjeta">
-          <h3>Metodología CRISP-DM</h3>
+          <h2>Metodología CRISP-DM</h2>
           <ol class="crisp">
-            <li><strong>Comprensión del negocio.</strong> Resumir cientos de reseñas en una calificación por aspecto para decidir rápido.</li>
-            <li><strong>Comprensión de los datos.</strong> SemEval-2016 Tarea 5, restaurantes en español: 2 951 oraciones etiquetadas a mano por aspecto y polaridad.</li>
-            <li><strong>Preparación.</strong> 12 categorías originales agrupadas en 5 aspectos; opiniones en conflicto descartadas para el sentimiento; 1 500 oraciones sintéticas que unen dos opiniones de aspectos distintos.</li>
-            <li><strong>Modelado.</strong> Dos BiLSTM con atención entrenadas desde cero con parada temprana y pesos por clase; 8 configuraciones comparadas solo en validación.</li>
-            <li><strong>Evaluación.</strong> Precisión, recall y F1 por módulo, comparados con una línea base TF-IDF, y MAE del puntaje por restaurante.</li>
-            <li><strong>Despliegue.</strong> API con FastAPI y esta interfaz web.</li>
+            <li><strong>Comprensión del negocio.</strong> Resumir cientos de reseñas en una calificación por aspecto.</li>
+            <li><strong>Comprensión de los datos.</strong> SemEval-2016 Tarea 5, restaurantes en español: 2 951 oraciones etiquetadas a mano.</li>
+            <li><strong>Preparación.</strong> 12 categorías agrupadas en 5 aspectos; 1 500 oraciones sintéticas que unen dos opiniones de aspectos distintos.</li>
+            <li><strong>Modelado.</strong> Dos BiLSTM con atención entrenadas desde cero; 8 configuraciones comparadas solo en validación.</li>
+            <li><strong>Evaluación.</strong> Precisión, recall y F1 por módulo contra una línea base TF-IDF; MAE de la calificación por restaurante.</li>
+            <li><strong>Despliegue.</strong> API con FastAPI, esta interfaz y servicio en Render.</li>
           </ol>
         </div>
       </div>
     </section>
 
     <section id="vista-resultados" class="vista">
-      <div id="contenido-resultados"><span class="cargando-texto">Cargando métricas…</span></div>
+      <div class="encabezado-vista">
+        <h1>Resultados</h1>
+        <p>Conjunto de prueba de SemEval-2016, nunca usado para entrenar ni para elegir hiperparámetros.</p>
+      </div>
+      <div id="contenido-resultados"><span class="pista">Cargando…</span></div>
     </section>
   </main>
 
@@ -177,6 +185,6 @@
     <span>Calva Guzmán Alan Alexis · Martínez Meneses Monserrat Alejandra · Echeverría Pérez Luis David</span>
   </footer>
 
-  <script src="/static/app.js?v=1.2"></script>
+  <script src="/static/app.js?v=2.0"></script>
 </body>
 </html>

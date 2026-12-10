@@ -60,3 +60,23 @@
   El sentimiento sigue por debajo de la línea base TF-IDF (82.1 %); se reporta tal cual.
 - **Límite conocido:** falla cuando el aspecto contrario no se nombra en su cláusula, por ejemplo «La comida
   estaba fría aunque el mesero fue muy amable» da Comida neutral y Servicio negativo.
+
+## 2026-12-10 · Inferencia en NumPy para poder hospedarlo gratis
+La aplicación con TensorFlow ocupaba unos 436 MB de RAM y tardaba más de un minuto en arrancar; el plan gratuito
+de Render da 512 MB y 0.1 CPU. Los pesos entrenados con Keras se exportan a `modelos/pesos.npz` y
+`inferencia.py` reproduce las capas (embedding, LSTM bidireccional, atención aditiva enmascarada y densas) con
+NumPy. La diferencia máxima contra Keras en las mismas frases es de 2.4e-7, y `tests/test_inferencia.py` lo
+comprueba cuando TensorFlow está instalado. TensorFlow queda solo como dependencia de entrenamiento.
+
+## 2026-12-10 · Paquete instalable y arranque con `python -m resumidor`
+La API y la interfaz viven dentro del paquete (`src/resumidor/api.py` y `src/resumidor/web/`), se instala con
+`pip install -r requirements.txt` y se arranca con `python -m resumidor`, que abre el navegador. Así el manual de
+instalación tiene tres pasos y no hay que tocar `PYTHONPATH`.
+
+## 2026-12-10 · Rediseño de la interfaz
+Se deja la paleta institucional por una interfaz neutra con letra sin serifa, un solo color de acento y modo
+oscuro automático. Los textos de pantalla se reducen a una frase.
+
+## 2026-12-10 · Despliegue en Render y repositorio público
+El profesor pidió un manual de instalación y uso y aceptó un enlace a repositorio. El código se publica en
+GitHub y la demo se hospeda en Render (plan gratuito, se duerme tras 15 minutos sin visitas).

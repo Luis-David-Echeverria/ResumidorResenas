@@ -1,7 +1,8 @@
 const ASPECTOS = ["Comida", "Servicio", "Precio", "Ambiente", "General"];
 const POLARIDADES = ["negativo", "neutral", "positivo"];
 const NOMBRES_POLARIDAD = { negativo: "Negativa", neutral: "Neutral", positivo: "Positiva" };
-const COLORES_PUNTAJE = [[209, 67, 67], [201, 154, 30], [42, 149, 102]];
+const NOMBRES_PLURAL = { negativo: "negativas", neutral: "neutrales", positivo: "positivas" };
+const COLORES_PUNTAJE = [[214, 69, 69], [217, 162, 27], [47, 158, 107]];
 const ICONOS = {
   Comida: '<path d="M7 3v8a2 2 0 002 2v8M5 3v5a2 2 0 002 2h0M9 3v5a2 2 0 01-2 2M17 3c-1.7 0-3 2.2-3 5s1.3 4 3 4v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   Servicio: '<path d="M4 17h16M6 17a6 6 0 0112 0M12 8v3M10 8h4M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -38,6 +39,17 @@ class InterfazResumidor {
     this.conectarEventos();
     this.cargarEjemplos();
     this.pintarFrasesEjemplo();
+    this.abrirDesdeDireccion();
+  }
+
+  abrirDesdeDireccion() {
+    //Con ?vista=frase&frase=texto se abre esa pestana con la frase ya analizada
+    const parametros = new URLSearchParams(location.search);
+    if (parametros.get("vista")) this.cambiarVista(parametros.get("vista"));
+    if (parametros.get("frase")) {
+      this.$("#texto-frase").value = parametros.get("frase");
+      this.analizarFrase();
+    }
   }
 
   $(selector) {
@@ -61,7 +73,7 @@ class InterfazResumidor {
     for (let i = 0; i < 5; i++) {
       const relleno = Math.min(Math.max(puntaje - i, 0), 1) * 100;
       const id = `estrella-${this.contadorEstrellas++}`;
-      html += `<svg viewBox="0 0 24 24"><defs><linearGradient id="${id}"><stop offset="${relleno}%" stop-color="#f2b01e"/><stop offset="${relleno}%" stop-color="var(--borde)"/></linearGradient></defs><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="url(#${id})"/></svg>`;
+      html += `<svg viewBox="0 0 24 24"><defs><linearGradient id="${id}"><stop offset="${relleno}%" stop-color="var(--estrella)"/><stop offset="${relleno}%" stop-color="var(--borde)"/></linearGradient></defs><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="url(#${id})"/></svg>`;
     }
     return html + "</span>";
   }
@@ -79,7 +91,7 @@ class InterfazResumidor {
 
   conectarEventos() {
     document.querySelectorAll(".pestana").forEach((b) => b.addEventListener("click", () => this.cambiarVista(b.dataset.vista)));
-    document.querySelectorAll(".opcion").forEach((b) => b.addEventListener("click", () => this.cambiarEntrada(b.dataset.entrada)));
+    document.querySelectorAll(".segmento").forEach((b) => b.addEventListener("click", () => this.cambiarEntrada(b.dataset.entrada)));
     this.$("#boton-muestra").addEventListener("click", () => {
       this.$("#texto-resenas").value = RESENAS_MUESTRA.join("\n");
       this.$("#nombre-lugar").value = "Restaurante de muestra";
@@ -105,11 +117,12 @@ class InterfazResumidor {
   cambiarVista(nombre) {
     document.querySelectorAll(".pestana").forEach((b) => b.classList.toggle("activa", b.dataset.vista === nombre));
     document.querySelectorAll(".vista").forEach((v) => v.classList.toggle("activa", v.id === `vista-${nombre}`));
+    window.scrollTo({ top: 0 });
     if (nombre === "resultados" && !this.metricasCargadas) this.cargarMetricas();
   }
 
   cambiarEntrada(nombre) {
-    document.querySelectorAll(".opcion").forEach((b) => b.classList.toggle("activa", b.dataset.entrada === nombre));
+    document.querySelectorAll(".segmento").forEach((b) => b.classList.toggle("activo", b.dataset.entrada === nombre));
     document.querySelectorAll(".panel-entrada").forEach((p) => p.classList.toggle("activo", p.id === `entrada-${nombre}`));
   }
 
@@ -141,7 +154,7 @@ class InterfazResumidor {
       const indice = ejemplos.findIndex((e) => e.nombre === pedido);
       if (indice >= 0) lista.children[indice].click();
     } catch (error) {
-      lista.innerHTML = `<span class="cargando-texto">No se pudieron cargar los ejemplos: ${this.escapar(error.message)}</span>`;
+      lista.innerHTML = `<span class="pista">No se pudieron cargar los ejemplos: ${this.escapar(error.message)}</span>`;
     }
   }
 
@@ -204,22 +217,24 @@ class InterfazResumidor {
   pintarAspectos(datos) {
     this.$("#rejilla-aspectos").innerHTML = ASPECTOS.map((aspecto) => {
       const valor = datos.aspectos[aspecto];
-      const cabecera = `<div class="aspecto-cabecera"><div class="icono-aspecto">${this.icono(aspecto)}</div><h4>${aspecto}</h4></div>`;
+      const cabecera = `<div class="aspecto-cabecera"><div class="icono-aspecto">${this.icono(aspecto)}</div><h3>${aspecto}</h3></div>`;
       if (valor.puntaje === null) {
-        return `<div class="tarjeta aspecto sin-datos">${cabecera}<p class="ayuda">Nadie habló de este aspecto.</p></div>`;
+        return `<div class="tarjeta aspecto sin-datos">${cabecera}<span class="aspecto-menciones">Sin menciones</span></div>`;
       }
       const total = POLARIDADES.reduce((s, p) => s + valor.conteo[p], 0) || 1;
-      const barras = POLARIDADES.map((p) => `<div style="width:${(valor.conteo[p] / total) * 100}%;background:var(--${p})" title="${NOMBRES_POLARIDAD[p]}: ${valor.conteo[p]}"></div>`).join("");
+      const barras = POLARIDADES.filter((p) => valor.conteo[p] > 0)
+        .map((p) => `<div style="width:${(valor.conteo[p] / total) * 100}%;background:var(--${p})" title="${valor.conteo[p]} ${NOMBRES_PLURAL[p]}"></div>`).join("");
+      const leyenda = POLARIDADES.map((p) => `<span style="--punto:var(--${p})">${valor.conteo[p]}</span>`).join("");
       const citas = datos.citas[aspecto] || {};
       const htmlCitas = ["positiva", "negativa"].filter((t) => citas[t])
         .map((t) => `<p class="cita ${t}">“${this.escapar(this.recortar(citas[t], 90))}”</p>`).join("");
-      return `<div class="tarjeta aspecto" style="--color-aspecto:${this.colorPuntaje(valor.puntaje)}">
+      return `<div class="tarjeta aspecto">
         ${cabecera}
-        <div class="aspecto-puntaje"><strong style="color:${this.colorPuntaje(valor.puntaje)}">${valor.puntaje.toFixed(1)}</strong><span>/ 5</span></div>
+        <div class="aspecto-puntaje"><strong style="color:${this.colorPuntaje(valor.puntaje)}">${valor.puntaje.toFixed(1)}</strong><span>de 5</span></div>
         ${this.estrellas(valor.puntaje)}
-        <span class="ayuda" style="margin:0">${valor.menciones} menciones en ${valor.resenas} reseñas</span>
+        <span class="aspecto-menciones">${valor.menciones} menciones en ${valor.resenas} reseñas</span>
         <div class="distribucion">${barras}</div>
-        <div class="leyenda-distribucion"><span>👎 ${valor.conteo.negativo}</span><span>😐 ${valor.conteo.neutral}</span><span>👍 ${valor.conteo.positivo}</span></div>
+        <div class="leyenda">${leyenda}</div>
         ${htmlCitas}
       </div>`;
     }).join("");
@@ -240,7 +255,7 @@ class InterfazResumidor {
       .filter((r) => (!aspecto && !polaridad) || r.oraciones.some((o) => o.aspectos.some(coincide)));
     const lista = this.$("#lista-resenas");
     if (!filtradas.length) {
-      lista.innerHTML = '<p class="ayuda">Ninguna reseña coincide con el filtro.</p>';
+      lista.innerHTML = '<p class="pista">Ninguna reseña coincide con el filtro.</p>';
     } else {
       lista.innerHTML = filtradas.slice(0, this.resenasVisibles).map((r) => this.htmlResena(r)).join("");
     }
@@ -251,11 +266,11 @@ class InterfazResumidor {
   htmlResena(resena) {
     const oraciones = resena.oraciones.map((oracion, j) => {
       const chips = oracion.aspectos.length
-        ? oracion.aspectos.map((d, k) => `<button class="chip ${d.polaridad}" data-resena="${resena.numero - 1}" data-oracion="${j}" data-deteccion="${k}" title="Clic para ver la atención">${d.aspecto} · ${d.puntaje.toFixed(1)}</button>`).join("")
-        : '<span class="chip-vacio">sin aspectos detectados</span>';
+        ? oracion.aspectos.map((d, k) => `<button class="chip ${d.polaridad}" data-resena="${resena.numero - 1}" data-oracion="${j}" data-deteccion="${k}">${d.aspecto} · ${d.puntaje.toFixed(1)}</button>`).join("")
+        : '<span class="chip-vacio">Sin aspectos detectados</span>';
       return `<div class="oracion"><p class="oracion-texto" id="oracion-${resena.numero - 1}-${j}">${this.escapar(oracion.texto)}</p><div class="chips">${chips}</div></div>`;
     }).join("");
-    return `<div class="resena"><div class="resena-cabecera"><span>Reseña ${resena.numero} · ${resena.numPalabras} palabras</span></div>${oraciones}</div>`;
+    return `<div class="resena"><div class="resena-cabecera">Reseña ${resena.numero} · ${resena.numPalabras} palabras</div>${oraciones}</div>`;
   }
 
   alternarAtencion(chip) {
@@ -288,8 +303,8 @@ class InterfazResumidor {
       html += this.escapar(texto.slice(cursor, f.inicio));
       //Las palabras con atencion casi nula se dejan sin color para no ensuciar la lectura
       const relativo = f.peso / maximo;
-      const intensidad = relativo < 0.15 ? 0 : Math.round(15 + relativo * 60);
-      html += `<span class="palabra" style="background:color-mix(in srgb, var(--guinda) ${intensidad}%, transparent);${intensidad > 50 ? "color:#fff" : ""}" title="atención ${(f.peso * 100).toFixed(1)}%">${this.escapar(texto.slice(f.inicio, f.fin))}</span>`;
+      const intensidad = relativo < 0.25 ? 0 : Math.round(relativo * relativo * 85);
+      html += `<span class="palabra" style="background:color-mix(in srgb, var(--acento) ${intensidad}%, transparent);${intensidad > 55 ? "color:#fff" : ""}" title="atención ${(f.peso * 100).toFixed(1)}%">${this.escapar(texto.slice(f.inicio, f.fin))}</span>`;
       cursor = f.fin;
     });
     return html + this.escapar(texto.slice(cursor));
@@ -329,21 +344,21 @@ class InterfazResumidor {
     const barras = ASPECTOS.map((a) => {
       const p = datos.probAspectos[a];
       const detectado = datos.aspectos.some((d) => d.aspecto === a);
-      return `<div class="barra-aspecto"><span>${a}</span><div class="pista"><div class="relleno${detectado ? " detectado" : ""}" style="width:${p * 100}%"></div><div class="umbral" style="left:${datos.umbrales[a] * 100}%" title="umbral ${datos.umbrales[a]}"></div></div><strong>${(p * 100).toFixed(0)}%</strong></div>`;
+      return `<div class="barra-aspecto"><span>${a}</span><div class="pista-barra"><div class="relleno${detectado ? " detectado" : ""}" style="width:${p * 100}%"></div><div class="umbral" style="left:${datos.umbrales[a] * 100}%" title="umbral ${datos.umbrales[a]}"></div></div><strong>${(p * 100).toFixed(0)}%</strong></div>`;
     }).join("");
     const detalles = datos.aspectos.length ? datos.aspectos.map((d) => `
       <div class="detalle-aspecto">
-        <h4><span class="icono-aspecto">${this.icono(d.aspecto)}</span>${d.aspecto}
-          <span class="chip ${d.polaridad}">${NOMBRES_POLARIDAD[d.polaridad]} · ${d.puntaje.toFixed(1)} / 5</span>${this.estrellas(d.puntaje)}</h4>
-        ${d.clausula ? `<p class="nota">La oración tiene un contraste; este aspecto se calificó con la cláusula «${this.escapar(d.clausula.trim())}».</p>` : ""}
-        <span class="etiqueta-pequena">Atención del clasificador de sentimiento</span>
+        <div class="detalle-cabecera"><span class="icono-aspecto">${this.icono(d.aspecto)}</span><h3>${d.aspecto}</h3>
+          <span class="chip estatico ${d.polaridad}">${NOMBRES_POLARIDAD[d.polaridad]} · ${d.puntaje.toFixed(1)} de 5</span>${this.estrellas(d.puntaje)}</div>
+        ${d.clausula ? `<p class="pista">Calificado con la cláusula «${this.escapar(d.clausula.trim().replace(/[\s,;:]+$/, ""))}».</p>` : ""}
+        <span class="sobretitulo">Atención del clasificador de sentimiento</span>
         <p class="texto-atencion">${this.resaltar(datos.texto, datos.tokens, d.atencion)}</p>
-        <span class="etiqueta-pequena">Atención del detector para «${d.aspecto}»</span>
+        <span class="sobretitulo">Atención del detector para «${d.aspecto}»</span>
         <p class="texto-atencion">${this.resaltar(datos.texto, datos.tokens, d.atencionDeteccion)}</p>
         <div class="probabilidades">${POLARIDADES.map((p) => `<div class="probabilidad"><strong style="color:var(--${p})">${(d.probabilidades[p] * 100).toFixed(1)}%</strong><span>${NOMBRES_POLARIDAD[p]}</span></div>`).join("")}</div>
       </div>`).join("")
-      : '<p class="nota">El detector no encontró ningún aspecto por encima de su umbral. La barra vertical en cada pista marca el umbral elegido en validación.</p>';
-    return `<div class="tarjeta"><h3>¿De qué habla la frase?</h3><p class="ayuda">Probabilidad de cada aspecto según el detector; la línea vertical es su umbral.</p><div class="barras-aspectos">${barras}</div>${detalles}</div>`;
+      : '<p class="pista">Ningún aspecto supera su umbral.</p>';
+    return `<div class="tarjeta"><h2>Aspectos detectados</h2><p class="pista">La línea vertical marca el umbral de cada aspecto.</p><div class="barras-aspectos">${barras}</div>${detalles}</div>`;
   }
 
   comparar(valor, base, menorEsMejor = false, sufijo = "") {
@@ -374,14 +389,14 @@ class InterfazResumidor {
       const v = d.porAspecto[a];
       return `<tr><td>${a}</td><td>${this.porcentaje(v.precision)}%</td><td>${this.porcentaje(v.recall)}%</td><td><strong>${this.porcentaje(v.f1)}%</strong></td><td>${v.soporte}</td></tr>`;
     }).join("");
-    return `<div class="tarjeta"><h3>1 · Detector de aspectos (prueba, 881 oraciones)</h3>
+    return `<div class="tarjeta"><h2>1 · Detector de aspectos</h2><p class="pista">881 oraciones de prueba.</p>
       <div class="rejilla-metricas">
         <div class="metrica"><small>F1 micro</small><strong>${this.porcentaje(d.f1Micro)}%</strong>${this.comparar(d.f1Micro * 100, d.lineaBase.f1Micro * 100, false, " pts")}</div>
         <div class="metrica"><small>F1 macro</small><strong>${this.porcentaje(d.f1Macro)}%</strong>${this.comparar(d.f1Macro * 100, d.lineaBase.f1Macro * 100, false, " pts")}</div>
         <div class="metrica"><small>Exactitud por etiqueta</small><strong>${this.porcentaje(d.exactitudPorEtiqueta)}%</strong><small>cada par oración-aspecto</small></div>
         <div class="metrica"><small>Oración completa correcta</small><strong>${this.porcentaje(d.exactitudOracionCompleta)}%</strong><small>los 5 aspectos a la vez</small></div>
       </div>
-      <table class="tabla" style="margin-top:1rem"><thead><tr><th>Aspecto</th><th>Precisión</th><th>Recall</th><th>F1</th><th>Soporte</th></tr></thead><tbody>${filas}</tbody></table>
+      <table class="tabla"><thead><tr><th>Aspecto</th><th>Precisión</th><th>Recall</th><th>F1</th><th>Soporte</th></tr></thead><tbody>${filas}</tbody></table>
       <p class="nota">Línea base: TF-IDF de unigramas y bigramas con regresión logística, un clasificador por aspecto.</p></div>`;
   }
 
@@ -396,20 +411,20 @@ class InterfazResumidor {
       matriz += `<div class="cabecera">${NOMBRES_POLARIDAD[POLARIDADES[i]]}</div>`;
       matriz += fila.map((v) => {
         const intensidad = Math.round((v / maximo) * 85);
-        return `<div style="background:color-mix(in srgb, var(--guinda) ${intensidad}%, transparent);${intensidad > 45 ? "color:#fff" : ""}">${v}</div>`;
+        return `<div style="background:color-mix(in srgb, var(--acento) ${intensidad}%, transparent);${intensidad > 45 ? "color:#fff" : ""}">${v}</div>`;
       }).join("");
     });
-    return `<div class="tarjeta"><h3>2 · Sentimiento por aspecto (prueba, ${s.matrizConfusion.flat().reduce((a, b) => a + b, 0)} opiniones)</h3>
+    return `<div class="tarjeta"><h2>2 · Sentimiento por aspecto</h2><p class="pista">${s.matrizConfusion.flat().reduce((a, b) => a + b, 0)} opiniones de prueba.</p>
       <div class="rejilla-metricas">
         <div class="metrica"><small>Exactitud</small><strong>${this.porcentaje(s.exactitud)}%</strong>${this.comparar(s.exactitud * 100, s.lineaBase.exactitud * 100, false, " pts")}</div>
         <div class="metrica"><small>F1 macro</small><strong>${this.porcentaje(s.f1Macro)}%</strong>${this.comparar(s.f1Macro * 100, s.lineaBase.f1Macro * 100, false, " pts")}</div>
         <div class="metrica"><small>Siempre «positivo»</small><strong>${this.porcentaje(s.exactitudClaseMayoritaria)}%</strong><small>exactitud de la clase mayoritaria</small></div>
       </div>
       <div class="dos-columnas" style="margin-top:1rem">
-        <table class="tabla"><thead><tr><th>Polaridad</th><th>Precisión</th><th>Recall</th><th>F1</th><th>Soporte</th></tr></thead><tbody>${filas}</tbody></table>
-        <div><span class="etiqueta-pequena">Matriz de confusión</span><div class="matriz" style="margin-top:.4rem">${matriz}</div></div>
+        <table class="tabla" style="margin-top:0"><thead><tr><th>Polaridad</th><th>Precisión</th><th>Recall</th><th>F1</th><th>Soporte</th></tr></thead><tbody>${filas}</tbody></table>
+        <div><span class="sobretitulo">Matriz de confusión</span><div class="matriz">${matriz}</div></div>
       </div>
-      <p class="nota">La clase neutral es escasa (menos del 5% de los ejemplos de entrenamiento) y es la más difícil para cualquier modelo.</p></div>`;
+      <p class="nota">La clase neutral es escasa (menos del 5 % de los ejemplos de entrenamiento) y es la más difícil para cualquier modelo.</p></div>`;
   }
 
   htmlMetricasAgregacion(g) {
@@ -418,30 +433,30 @@ class InterfazResumidor {
     const circulos = puntos.map((p) => `<circle cx="${escala(p.referencia)}" cy="${300 - escala(p.estimado)}" r="5" fill="${this.colorPuntaje(p.estimado)}" fill-opacity=".75"><title>${this.escapar(p.lugar)} · ${p.aspecto}: real ${p.referencia}, estimado ${p.estimado}</title></circle>`).join("");
     const marcas = [1, 2, 3, 4, 5].map((v) => `<text x="${escala(v)}" y="296" font-size="10" text-anchor="middle" fill="currentColor">${v}</text><text x="8" y="${304 - escala(v)}" font-size="10" fill="currentColor">${v}</text>`).join("");
     const grafica = `<svg viewBox="0 0 300 310" style="max-width:340px;width:100%;color:var(--texto-suave)"><rect x="20" y="20" width="260" height="260" fill="none" stroke="var(--borde)"/><line x1="20" y1="280" x2="280" y2="20" stroke="var(--texto-suave)" stroke-dasharray="4 4"/>${marcas}${circulos}</svg>`;
-    return `<div class="tarjeta"><h3>3 · Calificación agregada por restaurante</h3>
+    return `<div class="tarjeta"><h2>3 · Calificación por restaurante</h2><p class="pista">Comparada con las etiquetas humanas de SemEval agregadas con la misma fórmula.</p>
       <div class="dos-columnas">
         <div>
           <div class="rejilla-metricas">
             <div class="metrica"><small>MAE (escala 1 a 5)</small><strong>${g.mae.toFixed(2)}</strong>${this.comparar(g.mae, g.maeLineaBase, true)}</div>
-            <div class="metrica"><small>Evaluado sobre</small><strong>${g.lugaresEvaluados}</strong><small>restaurantes de prueba (${g.paresEvaluados} pares restaurante-aspecto)</small></div>
+            <div class="metrica"><small>Evaluado sobre</small><strong>${g.lugaresEvaluados}</strong><small>restaurantes (${g.paresEvaluados} pares restaurante-aspecto)</small></div>
           </div>
-          <p class="nota">Referencia: las etiquetas humanas de SemEval agregadas con la misma fórmula ponderada. Línea base: dar a cada aspecto su promedio de entrenamiento. Solo restaurantes con al menos ${g.minimoResenas} reseñas.</p>
+          <p class="nota">Línea base: dar a cada aspecto su promedio de entrenamiento. Solo restaurantes con al menos ${g.minimoResenas} reseñas.</p>
         </div>
-        <div><span class="etiqueta-pequena">Real (x) contra estimado (y)</span>${grafica}</div>
+        <div><span class="sobretitulo">Real (x) contra estimado (y)</span>${grafica}</div>
       </div></div>`;
   }
 
   htmlEntrenamiento(m) {
     const e = m.entrenamiento;
     const d = m.datos;
-    return `<div class="tarjeta"><h3>4 · Datos y entrenamiento</h3>
+    return `<div class="tarjeta"><h2>4 · Datos y entrenamiento</h2><p class="pista">SemEval-2016 Tarea 5, restaurantes en español.</p>
       <div class="rejilla-metricas">
-        <div class="metrica"><small>Oraciones</small><strong style="font-size:1.4rem">${d.oracionesEntrenamiento} / ${d.oracionesValidacion} / ${d.oracionesPrueba}</strong><small>entrenamiento / validación / prueba</small></div>
+        <div class="metrica"><small>Oraciones</small><strong class="chico">${d.oracionesEntrenamiento} / ${d.oracionesValidacion} / ${d.oracionesPrueba}</strong><small>entrenamiento / validación / prueba</small></div>
         <div class="metrica"><small>Vocabulario</small><strong>${d.tamVocabulario}</strong><small>palabras con 2 o más apariciones</small></div>
-        <div class="metrica"><small>Parámetros</small><strong>${(e.parametrosDetector / 1000).toFixed(0)}k · ${(e.parametrosSentimiento / 1000).toFixed(0)}k</strong><small>detector · sentimiento</small></div>
+        <div class="metrica"><small>Parámetros</small><strong class="chico">${(e.parametrosDetector / 1000).toFixed(0)}k · ${(e.parametrosSentimiento / 1000).toFixed(0)}k</strong><small>detector · sentimiento</small></div>
         <div class="metrica"><small>Épocas</small><strong>${e.epocasDetector} · ${e.epocasSentimiento}</strong><small>con parada temprana</small></div>
       </div>
-      <img class="figura" style="margin-top:1rem" src="/api/curvas" alt="Curvas de pérdida de entrenamiento y validación"></div>`;
+      <img class="figura" src="/api/curvas" alt="Curvas de pérdida de entrenamiento y validación"></div>`;
   }
 }
 
