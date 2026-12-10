@@ -2,22 +2,24 @@ import csv
 import io
 import json
 import os
-import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(RAIZ, "src"))
+from resumidor.analizador import AnalizadorResenas
 
-from resumidor.analizador import AnalizadorResenas  # noqa: E402
-
-CARPETA_ESTATICA = os.path.join(RAIZ, "app", "static")
+RAIZ = Path(__file__).resolve().parents[2]
+CARPETA_WEB = Path(__file__).resolve().parent / "web"
+CARPETA_MODELOS = Path(os.environ.get("RESUMIDOR_MODELOS", RAIZ / "modelos"))
+CARPETA_RESULTADOS = RAIZ / "resultados"
+CARPETA_PROCESADOS = RAIZ / "datos" / "procesados"
 MAXIMO_RESENAS = 400
 MAXIMO_CARACTERES = 3000
+MAXIMO_BYTES_CSV = 5_000_000
 COLUMNAS_TEXTO = ("texto", "resena", "reseña", "review", "text", "comentario", "opinion", "opinión")
 
 
@@ -31,16 +33,16 @@ class PeticionOracion(BaseModel):
 
 class ServicioResumidor:
     def __init__(self, carpetaModelos, carpetaResultados, carpetaProcesados):
-        self.carpetaModelos = carpetaModelos
-        self.rutaMetricas = os.path.join(carpetaResultados, "metricas.json")
-        self.rutaEjemplos = os.path.join(carpetaProcesados, "ejemplosSemEval.json")
+        self.carpetaModelos = Path(carpetaModelos)
+        self.rutaMetricas = Path(carpetaResultados) / "metricas.json"
+        self.rutaCurvas = Path(carpetaResultados) / "curvasEntrenamiento.png"
+        self.rutaEjemplos = Path(carpetaProcesados) / "ejemplosSemEval.json"
         self.analizador = None
 
     def obtenerAnalizador(self):
-        #Los modelos se cargan una sola vez, en la primera peticion que los necesita
         if self.analizador is None:
-            if not os.path.exists(os.path.join(self.carpetaModelos, "configuracion.json")):
-                raise HTTPException(503, "Los modelos no estan entrenados. Ejecuta scripts/entrenar.py")
+            if not (self.carpetaModelos / "pesos.npz").exists():
+                raise HTTPException(503, "No se encontraron los modelos en la carpeta modelos/")
             self.analizador = AnalizadorResenas(self.carpetaModelos)
         return self.analizador
 
@@ -49,7 +51,7 @@ class ServicioResumidor:
         if not limpias:
             raise HTTPException(422, "No hay reseñas con texto para analizar")
         if len(limpias) > MAXIMO_RESENAS:
-            raise HTTPException(422, f"Se aceptan como maximo {MAXIMO_RESENAS} reseñas por analisis")
+            raise HTTPException(422, f"Se aceptan como máximo {MAXIMO_RESENAS} reseñas por análisis")
         return limpias
 
     def analizar(self, resenas):
@@ -66,33 +68,33 @@ class ServicioResumidor:
             dialecto = csv.Sniffer().sniff(texto[:4096], delimiters=",;\t|")
         except csv.Error:
             dialecto = csv.excel
-        filas = list(csv.reader(io.StringIO(texto), dialecto))
+        filas = [f for f in csv.reader(io.StringIO(texto), dialecto) if any(c.strip() for c in f)]
         if not filas:
-            raise HTTPException(422, "El archivo CSV esta vacio")
+            raise HTTPException(422, "El archivo CSV está vacío")
         encabezado = [c.strip().lower() for c in filas[0]]
         #Se usa la columna con nombre de texto; si no hay encabezado se toma la columna con textos mas largos
         indice = next((i for i, c in enumerate(encabezado) if c in COLUMNAS_TEXTO), None)
         if indice is None:
-            largos = [sum(len(f[i]) for f in filas if i < len(f)) for i in range(max(len(f) for f in filas))]
+            columnas = max(len(f) for f in filas)
+            largos = [sum(len(f[i]) for f in filas if i < len(f)) for i in range(columnas)]
             indice = largos.index(max(largos))
         else:
             filas = filas[1:]
         return [f[indice] for f in filas if indice < len(f)]
 
     def leerJson(self, ruta, mensaje):
-        if not os.path.exists(ruta):
+        if not ruta.exists():
             raise HTTPException(404, mensaje)
         with open(ruta, encoding="utf-8") as archivo:
             return json.load(archivo)
 
 
-servicio = ServicioResumidor(os.path.join(RAIZ, "modelos"), os.path.join(RAIZ, "resultados"),
-                             os.path.join(RAIZ, "datos", "procesados"))
+servicio = ServicioResumidor(CARPETA_MODELOS, CARPETA_RESULTADOS, CARPETA_PROCESADOS)
 
 
 @asynccontextmanager
 async def cicloDeVida(aplicacion):
-    #Se cargan los modelos al arrancar para que el primer analisis de la demo sea rapido
+    #Los modelos se cargan al arrancar para que el primer analisis sea inmediato
     try:
         servicio.obtenerAnalizador()
     except HTTPException as error:
@@ -101,12 +103,17 @@ async def cicloDeVida(aplicacion):
 
 
 app = FastAPI(title="Resumidor de Reseñas", lifespan=cicloDeVida)
-app.mount("/static", StaticFiles(directory=CARPETA_ESTATICA), name="static")
+app.mount("/static", StaticFiles(directory=CARPETA_WEB), name="static")
 
 
 @app.get("/")
 def paginaPrincipal():
-    return FileResponse(os.path.join(CARPETA_ESTATICA, "index.html"))
+    return FileResponse(CARPETA_WEB / "index.html")
+
+
+@app.get("/api/salud")
+def consultarSalud():
+    return {"estado": "ok", "modelosCargados": servicio.analizador is not None}
 
 
 @app.get("/api/ejemplos")
@@ -116,15 +123,14 @@ def listarEjemplos():
 
 @app.get("/api/metricas")
 def obtenerMetricas():
-    return servicio.leerJson(servicio.rutaMetricas, "No hay metricas generadas")
+    return servicio.leerJson(servicio.rutaMetricas, "No hay métricas generadas")
 
 
 @app.get("/api/curvas")
 def obtenerCurvas():
-    ruta = os.path.join(RAIZ, "resultados", "curvasEntrenamiento.png")
-    if not os.path.exists(ruta):
+    if not servicio.rutaCurvas.exists():
         raise HTTPException(404, "No hay curvas generadas")
-    return FileResponse(ruta)
+    return FileResponse(servicio.rutaCurvas)
 
 
 @app.post("/api/analizar")
@@ -135,7 +141,7 @@ def analizarResenas(peticion: PeticionResenas):
 @app.post("/api/analizar-csv")
 async def analizarCsv(archivo: UploadFile = File(...)):
     contenido = await archivo.read()
-    if len(contenido) > 5_000_000:
+    if len(contenido) > MAXIMO_BYTES_CSV:
         raise HTTPException(413, "El archivo supera 5 MB")
     return servicio.analizar(servicio.leerCsv(contenido))
 

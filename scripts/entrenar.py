@@ -1,6 +1,5 @@
 import json
 import os
-import sys
 import time
 
 import keras
@@ -14,15 +13,14 @@ from sklearn.linear_model import LogisticRegression  # noqa: E402
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_recall_fscore_support  # noqa: E402
 from sklearn.multiclass import OneVsRestClassifier  # noqa: E402
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(RAIZ, "src"))
-
+from exportarPesos import ExportadorPesos  # noqa: E402
 from resumidor.agregacion import VALOR_POLARIDAD, AgregadorResenas  # noqa: E402
 from resumidor.analizador import AnalizadorResenas  # noqa: E402
 from resumidor.datos import ASPECTOS, POLARIDADES, CargadorSemEval  # noqa: E402
 from resumidor.modelos import FabricaModelos  # noqa: E402
 from resumidor.preprocesamiento import PreprocesadorTexto, Vocabulario  # noqa: E402
 
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARPETA_MODELOS = os.path.join(RAIZ, "modelos")
 CARPETA_RESULTADOS = os.path.join(RAIZ, "resultados")
 CARPETA_PROCESADOS = os.path.join(RAIZ, "datos", "procesados")
@@ -315,6 +313,8 @@ class EntrenadorModelos:
                          "umbrales": umbrales, "hpDetector": self.hpDetector, "hpSentimiento": self.hpSentimiento,
                          "aspectos": ASPECTOS, "polaridades": POLARIDADES}
         self.guardarConfiguracion(configuracion)
+        #Los pesos se exportan a NumPy porque el analizador ya no usa TensorFlow
+        ExportadorPesos(CARPETA_MODELOS).ejecutar()
         #La division en clausulas se acepta o no segun validacion, antes de tocar el conjunto de prueba
         configuracion["dividirClausulas"], validacionClausulas = self.elegirDivisionClausulas()
         self.guardarConfiguracion(configuracion)

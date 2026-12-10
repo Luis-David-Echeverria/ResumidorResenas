@@ -3,11 +3,11 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-from servidor import app
+from resumidor.api import app
 
 RAIZ = os.path.dirname(os.path.dirname(__file__))
-HAY_MODELOS = os.path.exists(os.path.join(RAIZ, "modelos", "configuracion.json"))
-requiereModelos = pytest.mark.skipif(not HAY_MODELOS, reason="Entrena primero con scripts/entrenar.py")
+HAY_MODELOS = os.path.exists(os.path.join(RAIZ, "modelos", "pesos.npz"))
+requiereModelos = pytest.mark.skipif(not HAY_MODELOS, reason="Faltan los pesos en modelos/")
 
 
 class TestApi:

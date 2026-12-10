@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: resumidor-resenas
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m resumidor
+    healthCheckPath: /api/salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10

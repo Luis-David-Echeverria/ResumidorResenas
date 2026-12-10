@@ -6,7 +6,7 @@ import numpy as np
 
 from resumidor.agregacion import AgregadorResenas
 from resumidor.datos import ASPECTOS, POLARIDADES
-from resumidor.modelos import FabricaModelos
+from resumidor.inferencia import RedNumpy
 from resumidor.preprocesamiento import PreprocesadorTexto, Vocabulario
 
 PATRON_CONTRASTE = re.compile(r"\b(?:pero|aunque|sin embargo|no obstante|mientras que)\b", re.IGNORECASE)
@@ -23,19 +23,8 @@ class AnalizadorResenas:
                                  else dividirClausulas)
         self.preprocesador = PreprocesadorTexto(self.longitudMaxima, self.configuracion.get("longitudRaiz"))
         self.agregador = AgregadorResenas()
-        #Se reconstruye la arquitectura con los mismos hiperparametros y se cargan los pesos entrenados
-        detector, self.detectorAtencion = self.crearFabrica("hpDetector").crearDetectorAspectos()
-        detector.load_weights(os.path.join(carpetaModelos, "detectorAspectos.weights.h5"))
-        sentimiento, self.sentimientoAtencion = self.crearFabrica("hpSentimiento").crearClasificadorSentimiento()
-        sentimiento.load_weights(os.path.join(carpetaModelos, "clasificadorSentimiento.weights.h5"))
-
-    def crearFabrica(self, clave):
-        return FabricaModelos(len(self.vocabulario), self.longitudMaxima, len(ASPECTOS),
-                              self.configuracion.get(clave), compilar=False)
-
-    def predecir(self, modelo, entradas):
-        #La llamada directa evita que Keras recompile la funcion para cada tamano de lote
-        return [salida.numpy() for salida in modelo(entradas, training=False)]
+        #Los pesos entrenados con Keras se ejecutan con NumPy, sin depender de TensorFlow
+        self.red = RedNumpy(os.path.join(carpetaModelos, "pesos.npz"))
 
     def codificarOraciones(self, oraciones):
         tokensPorOracion = [self.preprocesador.tokenizarConPosiciones(o)[:self.longitudMaxima] for o in oraciones]
@@ -60,7 +49,7 @@ class AnalizadorResenas:
         if not planas:
             return elegidas
         _, ids = self.codificarOraciones([oraciones[i][a:b] for i, a, b in planas])
-        probClausulas, _ = self.predecir(self.detectorAtencion, ids)
+        probClausulas, _ = self.red.detectar(ids)
         for i, j in pares:
             candidatas = [(probClausulas[k, j], a, b) for k, (o, a, b) in enumerate(planas) if o == i]
             if candidatas:
@@ -80,7 +69,7 @@ class AnalizadorResenas:
 
     def analizarOraciones(self, oraciones, aspectosFijos=None):
         tokensPorOracion, ids = self.codificarOraciones(oraciones)
-        probAspectos, atencionAspectos = self.predecir(self.detectorAtencion, ids)
+        probAspectos, atencionAspectos = self.red.detectar(ids)
         if aspectosFijos is None:
             detectados = probAspectos >= self.umbrales
         else:
@@ -89,12 +78,11 @@ class AnalizadorResenas:
         clausulas = self.elegirClausulas(oraciones, pares)
         textosSentimiento = [oraciones[i][slice(*clausulas[(i, j)])] if (i, j) in clausulas else oraciones[i]
                              for i, j in pares]
-        probPolaridad, atencionPolaridad = (np.zeros((0, 3)), np.zeros((0, self.longitudMaxima)))
-        tokensSentimiento = []
+        probPolaridad, atencionPolaridad, tokensSentimiento = np.zeros((0, 3)), np.zeros((0, self.longitudMaxima)), []
         if pares:
             tokensSentimiento, idsSentimiento = self.codificarOraciones(textosSentimiento)
             idsAspecto = np.array([[j] for _, j in pares], dtype="int32")
-            probPolaridad, atencionPolaridad = self.predecir(self.sentimientoAtencion, [idsSentimiento, idsAspecto])
+            probPolaridad, atencionPolaridad = self.red.clasificar(idsSentimiento, idsAspecto)
         resultados = [{"texto": o, "tokens": [{"inicio": a, "fin": b} for _, a, b in tokensPorOracion[i]],
                        "probAspectos": {a: round(float(probAspectos[i, j]), 3) for j, a in enumerate(ASPECTOS)},
                        "aspectos": []} for i, o in enumerate(oraciones)]

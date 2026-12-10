@@ -1,0 +1,2 @@
+# Para entrenar, probar y generar el manual: agrega TensorFlow, scikit-learn, matplotlib, pytest, ruff y reportlab
+-e .[entrenamiento,desarrollo]

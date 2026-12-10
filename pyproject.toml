@@ -1,24 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "resumidor-resenas"
 version = "1.0.0"
 description = "Resumidor y clasificador de reseñas de restaurantes por aspectos con BiLSTM y atención"
+readme = "README.md"
 requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26,<3",
+    "fastapi>=0.110,<1",
+    "uvicorn>=0.29,<1",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+entrenamiento = ["tensorflow>=2.16", "keras>=3", "h5py", "scikit-learn", "matplotlib"]
+desarrollo = ["pytest", "httpx", "ruff", "reportlab"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+resumidor = ["web/*"]
 
 [tool.ruff]
 line-length = 120
 target-version = "py310"
-src = ["src", "scripts", "app"]
+src = ["src", "scripts", "tests"]
 
 [tool.ruff.lint]
-# Sin pep8-naming: el curso pide funciones en camelCase
+# Sin pep8-naming: el proyecto usa camelCase en español
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.File"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["resumidor", "entrenar"]
+known-first-party = ["resumidor", "entrenar", "exportarPesos"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src", "app", "scripts"]
+pythonpath = ["src"]
 testpaths = ["tests"]
