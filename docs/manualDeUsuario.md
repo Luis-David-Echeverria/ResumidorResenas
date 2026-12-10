@@ -18,7 +18,7 @@ La demo está en un servidor gratuito que se duerme cuando nadie la usa, así qu
 
 ### Requisitos
 - Windows 10 u 11 (también funciona en macOS y Linux; los comandos cambian poco y se indican al final de esta sección).
-- Python 3.10, 3.11, 3.12 o 3.13. Para saber si ya está instalado, abre PowerShell y escribe `python --version`. Si no aparece una versión, descárgalo de https://www.python.org/downloads/ y, al instalarlo, marca la casilla **Add python.exe to PATH**.
+- Python 3.10 o más reciente (probado con 3.12 y 3.14). Para saber si ya está instalado, abre PowerShell y escribe `python --version`. Si no aparece una versión, descárgalo de https://www.python.org/downloads/ y, al instalarlo, marca la casilla **Add python.exe to PATH**.
 - Unos 300 MB libres en disco e internet solo durante la instalación. No necesita tarjeta gráfica.
 
 ### Paso 1. Obtener el código

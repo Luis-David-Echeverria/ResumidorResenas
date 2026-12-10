@@ -23,7 +23,7 @@ Equipo: Calva Guzmán Alan Alexis, Martínez Meneses Monserrat Alejandra y Echev
 Enlaces directos: `/?ejemplo=Barceloneta` abre un restaurante y `/?vista=frase&frase=texto` analiza una frase.
 
 ## Cómo ejecutarlo
-Requiere Python 3.10 a 3.13. En PowerShell, desde esta carpeta:
+Requiere Python 3.10 o más reciente (probado con 3.12 y 3.14). En PowerShell, desde esta carpeta:
 
 ```powershell
 python -m venv .venv
