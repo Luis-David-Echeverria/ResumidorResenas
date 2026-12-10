@@ -10,6 +10,8 @@ Equipo: Calva Guzmán Alan Alexis, Martínez Meneses Monserrat Alejandra y Echev
 **Demo en línea:** https://resumidor-resenas.onrender.com (servidor gratuito; la primera carga puede tardar un minuto).
 **Manual de usuario:** [docs/manualDeUsuario.md](docs/manualDeUsuario.md) · [PDF](docs/manualDeUsuario.pdf)
 
+[![Desplegar en Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Luis-David-Echeverria/ResumidorResenas)
+
 ![Interfaz del resumidor](docs/captura.png)
 
 ## Qué hace
