@@ -22,4 +22,5 @@ resultados/registro*.txt
 Thumbs.db
 .vscode/
 .idea/
-.claude/settings.local.json
+CLAUDE.md
+.claude/
